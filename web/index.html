@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Notice Board</title>
+</head>
+<body>
+  <h1>Notice Board</h1>
+
+  <form id="f">
+    <input id="title" placeholder="Write a notice..." required />
+    <button type="submit">Add</button>
+  </form>
+
+  <ul id="list"></ul>
+
+  <footer>Name: Sadman Hossain | Student ID: 2023200000062</footer>
+
+  <script>
+    const list = document.getElementById("list");
+
+    async function load() {
+      const res = await fetch("/api/records");
+      const data = await res.json();
+      list.innerHTML = data.map(r => `<li>${r.title}</li>`).join("");
+    }
+
+    document.getElementById("f").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await fetch("/api/records", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: document.getElementById("title").value })
+      });
+      e.target.reset();
+      load();
+    });
+
+    load();
+  </script>
+</body>
+</html>
